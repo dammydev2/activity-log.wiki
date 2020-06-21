@@ -25,10 +25,16 @@ open your **ActivityLog.php** and add the following codes inside the class {...}
         'user_email',
         'user_activity'
     ];`<br><br>
-open your migration file in **2 above** and add the following lines inside the schema function after **$table->id();**
-``
-``
-``
-``
-``
-``
+open your migration file in **2 above** and add the following lines inside the schema function after **$table->id();**<br>
+            `$table->string('device');`<br>
+            `$table->string('platform');`<br>
+            `$table->string('browser');`<br>
+            `$table->string('ip_address');`<br>
+            `$table->string('user_id');`<br>
+            `$table->string('user_email');`<br>
+            `$table->string('user_activity');`<br><br>
+if you don't have an authentication scaffold already in your project run: <br>
+ `php artisan make:auth` for laravel 5.8 and below
+for laravel 6.0 and above run:
+`composer require laravel/ui`<br>
+`php artisan ui vue --auth`
