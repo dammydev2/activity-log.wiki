@@ -11,8 +11,12 @@ it saves the user
 * user activity
 
 in your laravel project run:<br>
-`composer require jenssegers/agent`
-
+`composer require jenssegers/agent`<br>
+Then find the config/app.php and then find **providers array** add:<br>
+`Jenssegers\Agent\AgentServiceProvider::class,`<br>
+In the same config/app.php file find the **aliases array** and add:<br>
+`'Agent' => Jenssegers\Agent\Facades\Agent::class,`<br>
+then run:
 <br>
 `php artisan make:model ActivityLog -m` <br>
 this will create 2 files
@@ -41,4 +45,40 @@ if you don't have an authentication scaffold already in your project run: <br>
 for laravel 6.0 and above run:
 `composer require laravel/ui`<br>
 `php artisan ui vue --auth`<br><br>
-create a folder called "Services" in your app folder and create a file called ActivityService.php (app\services\ActivityServices.php), open your ActivityService.php file and add the following code: <br> 
+create a folder called "Services" in your app folder and create a file called ActivityService.php (app\services\ActivityServices.php), open your ActivityService.php file and add the following code: <br> <br>
+
+`<?php <br>
+
+namespace App\Services; <br>
+
+use App\ActivityLog;
+use Jenssegers\Agent\Agent;
+
+class ActivityService
+{
+    protected $activityLog;
+    public function __construct(
+        ActivityLog $activityLog
+    ) {
+        $this->activityLog = $activityLog;
+    }
+
+    public function enterActivity($user_activity)
+    {
+        $agent = new Agent();
+        $platform = $agent->platform();
+        // Ubuntu, Windows, OS X, ...
+        $browser = $agent->browser();
+        // Chrome, IE, Safari, Firefox, ...
+        $this->activityLog->create([
+            'platform' => $agent->version($platform),
+            'browser' => $agent->version($browser),
+            'device' => $agent->device(),
+            'ip_address' => \Request::ip(),
+            'user_id' => \Auth::User()->id,
+            'user_email' => \Auth::User()->email,
+            'user_activity' => $user_activity
+        ]);
+    }
+}
+`
