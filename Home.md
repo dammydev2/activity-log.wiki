@@ -98,5 +98,7 @@ then add the below code in your create function<br>
 try to register, once you have registered, check the activity log table you will see all the details of the person 
 including his IP address, the **$user_activity** can be changed to whatever you like depending on the user activity, The service can be called anywhere in your controller, just remember to include the **$user_activity and $email**
 
-**hope this helps**, I can be reached via damilola.yakubu@yahoo.com
+**hope this helps**, I can be reached via damilola.yakubu@yahoo.com<br>
+twitter: [https://twitter.com/dammydev](https://twitter.com/dammydev)
+
 Thanks
