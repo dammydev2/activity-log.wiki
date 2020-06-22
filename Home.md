@@ -11,9 +11,9 @@ it saves the user
 * user activity
 
 in your laravel project run:<br>
-`composer require jenssegers/agent`<br>
-Then find the config/app.php and then find **providers array** add:<br>
-`Jenssegers\Agent\AgentServiceProvider::class,`<br>
+`composer require jenssegers/agent`<br><br>
+Then find the config/app.php and then find **providers array** add:<br><br>
+`Jenssegers\Agent\AgentServiceProvider::class,`<br><br>
 In the same config/app.php file find the **aliases array** and add:<br>
 `'Agent' => Jenssegers\Agent\Facades\Agent::class,`<br>
 then run:
@@ -37,7 +37,7 @@ open your migration file in **2 above** and add the following lines inside the s
             `$table->string('platform');`<br>
             `$table->string('browser');`<br>
             `$table->string('ip_address');`<br>
-            `$table->string('user_id');`<br>
+            `$table->string('user_id')->nullable();`<br>
             `$table->string('user_email');`<br>
             `$table->string('user_activity');`<br><br>
 if you don't have an authentication scaffold already in your project run: <br>
@@ -47,23 +47,22 @@ for laravel 6.0 and above run:
 `php artisan ui vue --auth`<br><br>
 create a folder called "Services" in your app folder and create a file called ActivityService.php (app\services\ActivityServices.php), open your ActivityService.php file and add the following code: <br> <br>
 
-`<?php <br>
+`<?php`<br>
 
-namespace App\Services; <br>
+`namespace App\Services;` <br>
+`use App\ActivityLog;`<br>
+`use Jenssegers\Agent\Agent;`<br>
 
-use App\ActivityLog;
-use Jenssegers\Agent\Agent;
-
-class ActivityService
-{
-    protected $activityLog;
-    public function __construct(
-        ActivityLog $activityLog
-    ) {
-        $this->activityLog = $activityLog;
+` class ActivityService`<br>
+{<br>
+    `protected $activityLog;`<br>
+    `public function __construct(`<br>
+        `ActivityLog $activityLog`<br>
+    ) {<br>
+        `$this->activityLog = $activityLog;`<br>
     }
 
-    public function enterActivity($user_activity)
+    public function enterActivity($user_activity,$email)
     {
         $agent = new Agent();
         $platform = $agent->platform();
@@ -75,10 +74,29 @@ class ActivityService
             'browser' => $agent->version($browser),
             'device' => $agent->device(),
             'ip_address' => \Request::ip(),
-            'user_id' => \Auth::User()->id,
-            'user_email' => \Auth::User()->email,
+            'user_id' => null,
+            'user_email' => $email,
             'user_activity' => $user_activity
         ]);
-    }
-}
-`
+    }`
+`}`<br><br>
+
+run migration in order to create the activity log table in your DB<br><br>
+open RegisterController.php and call the Activity service:<br> `use App\Services\ActivityService;`<br>
+in your **RegisterController class** add `protected $activityService;`<br>
+in your __construct() method add `ActivityService $activityService` and in the __construct() function add `$this->activityService = $activityService;`<br> your __construct() method code should look like<br><br>
+`protected $activityService;`<br>
+    `public function __construct(ActivityService $activityService)`<br>
+    {<br>
+        `$this->activityService = $activityService;`<br>
+        `$this->middleware('guest');`<br>
+    }<br><br>
+then add the below code in your create function<br>
+        `$user_activity = 'user attempted to login'`;<br>
+        `$email = $data['email'];`<br>
+        `$this->activityService->enterActivity($user_activity,$email);`<br>
+try to register, once you have registered, check the activity log table you will see all the details of the person 
+including his IP address, the **$user_activity** can be changed to whatever you like depending on the user activity, The service can be called anywhere in your controller, just remember to include the **$user_activity and $email**
+
+**hope this helps**, I can be reached via damilola.yakubu@yahoo.com
+Thanks
